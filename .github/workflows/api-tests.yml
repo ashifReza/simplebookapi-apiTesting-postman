@@ -1,0 +1,24 @@
+name: API tests
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  newman:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm install --global newman@6.2.3 newman-reporter-htmlextra@1.23.1
+      - run: newman run apifolder/bookapi.json --reporters cli,htmlextra --reporter-htmlextra-export report/index.html
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: api-test-report
+          path: report
