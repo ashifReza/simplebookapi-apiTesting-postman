@@ -7,385 +7,920 @@
 	},
 	"item": [
 		{
-			"name": "authentication of api client",
-			"request": {
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n   \"clientName\": \"nerovenge\",\r\n   \"clientEmail\": \"thenextfreak247@gmail.com\"\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{baseURL}}/api-clients/",
-					"host": [
-						"{{baseURL}}"
-					],
-					"path": [
-						"api-clients",
-						""
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "getbookstatus",
-			"event": [
+			"name": "Status and authentication",
+			"item": [
 				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"Status code is 200\", function () {\r",
-							"    pm.response.to.have.status(200);\r",
-							"});\r",
-							"\r",
-							"const response = pm.response.json();\r",
-							"\r",
-							"console.log(response.status);\r",
-							"console.log(response['status']);\r",
-							"\r",
-							"\r",
-							"pm.test(\"status should be ok\", () => {\r",
-							"    pm.expect(response.status).to.eql(\"NOT OK\");\r",
-							"})"
-						],
-						"type": "text/javascript"
-					}
-				}
-			],
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "{{baseURL}}/status/",
-					"host": [
-						"{{baseURL}}"
-					],
-					"path": [
-						"status",
-						""
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "getbookscollection",
-			"event": [
-				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"Status code is 200\", () => {\r",
-							"    pm.response.to.have.status(200);\r",
-							"});\r",
-							""
-						],
-						"type": "text/javascript"
-					}
-				}
-			],
-			"protocolProfileBehavior": {
-				"disableBodyPruning": true
-			},
-			"request": {
-				"method": "GET",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": ""
-				},
-				"url": {
-					"raw": "{{baseURL}}/books",
-					"host": [
-						"{{baseURL}}"
-					],
-					"path": [
-						"books"
-					],
-					"query": [
+					"name": "API is up",
+					"event": [
 						{
-							"key": "type",
-							"value": "fiction",
-							"disabled": true
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Status is OK', () => pm.expect(pm.response.json()).to.eql({ status: 'OK' }));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/status",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"status"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Register an API client",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// A new address each run, because the API refuses repeats",
+									"pm.collectionVariables.set('clientEmail', `qa-${Date.now()}-${pm.variables.replaceIn('{{$randomInt}}')}@example.com`);"
+								]
+							}
 						},
 						{
-							"key": "limit",
-							"value": "5",
-							"disabled": true
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"const { accessToken } = pm.response.json();",
+									"pm.test('Returns an access token', () => pm.expect(accessToken).to.be.a('string').and.not.empty);",
+									"pm.collectionVariables.set('accessToken', accessToken);"
+								]
+							}
 						}
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "getsinglebook",
-			"request": {
-				"method": "GET",
-				"header": [],
-				"url": {
-					"raw": "{{baseURL}}/books/:bookId",
-					"host": [
-						"{{baseURL}}"
 					],
-					"path": [
-						"books",
-						":bookId"
-					],
-					"variable": [
-						{
-							"key": "bookId",
-							"value": "1"
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/api-clients",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"api-clients"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clientName\": \"QA portfolio\",\n  \"clientEmail\": \"{{clientEmail}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						}
-					]
-				}
-			},
-			"response": []
-		},
-		{
-			"name": "submitanorder",
-			"event": [
+					},
+					"response": []
+				},
 				{
-					"listen": "test",
-					"script": {
-						"exec": [
-							"pm.test(\"Status code is 201\", function () {\r",
-							"    pm.response.to.have.status(201);\r",
-							"});\r",
-							""
-						],
-						"type": "text/javascript"
-					}
-				}
-			],
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
+					"name": "Reject a repeated email",
+					"event": [
 						{
-							"key": "token",
-							"value": "{{accessToken}}",
-							"type": "string"
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 409', () => pm.response.to.have.status(409));",
+									"pm.test('Explains the problem', () => pm.expect(pm.response.json().error).to.eql(\"API client already registered. Try a different email.\"));"
+								]
+							}
 						}
-					]
-				},
-				"method": "POST",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n  \"bookId\": 1,\r\n  \"customerName\": \"{{$randomFullName}}\"\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{baseURL}}/orders",
-					"host": [
-						"{{baseURL}}"
 					],
-					"path": [
-						"orders"
-					]
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/api-clients",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"api-clients"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clientName\": \"QA portfolio\",\n  \"clientEmail\": \"{{clientEmail}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reject an invalid email",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));",
+									"pm.test('Explains the problem', () => pm.expect(pm.response.json().error).to.eql(\"Invalid or missing client email.\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/api-clients",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"api-clients"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"clientName\": \"QA portfolio\",\n  \"clientEmail\": \"not-an-email\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
 				}
-			},
-			"response": []
+			]
 		},
 		{
-			"name": "getbookorders",
-			"protocolProfileBehavior": {
-				"disableBodyPruning": true
-			},
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
+			"name": "Books",
+			"item": [
+				{
+					"name": "List all books",
+					"event": [
 						{
-							"key": "token",
-							"value": "{{accessToken}}",
-							"type": "string"
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const books = pm.response.json();",
+									"pm.test('Every book has the expected fields', () => {",
+									"    pm.expect(books).to.be.an('array').that.is.not.empty;",
+									"    books.forEach((book) => {",
+									"        pm.expect(book.id).to.be.a('number');",
+									"        pm.expect(book.name).to.be.a('string').and.not.empty;",
+									"        pm.expect(book.type).to.be.oneOf(['fiction', 'non-fiction']);",
+									"        pm.expect(book.available).to.be.a('boolean');",
+									"    });",
+									"});",
+									"pm.test('Book ids are unique', () => pm.expect(new Set(books.map((b) => b.id)).size).to.eql(books.length));",
+									"",
+									"// Remember one book to order and one that is sold out",
+									"const inStock = books.find((b) => b.available);",
+									"const soldOut = books.find((b) => !b.available);",
+									"pm.test('At least one book can be ordered', () => pm.expect(inStock).to.exist);",
+									"if (inStock) {",
+									"    pm.collectionVariables.set('bookId', inStock.id);",
+									"    pm.collectionVariables.set('bookName', inStock.name);",
+									"}",
+									"pm.collectionVariables.set('soldOutBookId', soldOut ? soldOut.id : '');"
+								]
+							}
 						}
-					]
-				},
-				"method": "GET",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n  \"bookId\": 1,\r\n  \"customerName\": \"{{$randomFullName}}\"\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{baseURL}}/orders",
-					"host": [
-						"{{baseURL}}"
 					],
-					"path": [
-						"orders"
-					]
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/books",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"books"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Filter by type and limit",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const books = pm.response.json();",
+									"pm.test('Returns at most 2 books, all fiction', () => {",
+									"    pm.expect(books).to.be.an('array').with.lengthOf.within(1, 2);",
+									"    books.forEach((book) => pm.expect(book.type).to.eql('fiction'));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/books?type=fiction&limit=2",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"books"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "fiction"
+								},
+								{
+									"key": "limit",
+									"value": "2"
+								}
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get one book",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const book = pm.response.json();",
+									"pm.test('Matches the book from the list', () => {",
+									"    pm.expect(book.id).to.eql(Number(pm.collectionVariables.get('bookId')));",
+									"    pm.expect(book.name).to.eql(pm.collectionVariables.get('bookName'));",
+									"});",
+									"pm.test('Has a price and is in stock', () => {",
+									"    pm.expect(book.price).to.be.above(0);",
+									"    pm.expect(book.available).to.eql(true);",
+									"    pm.expect(book['current-stock']).to.be.above(0);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/books/{{bookId}}",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"books",
+								"{{bookId}}"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Unknown book",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Explains the problem', () => pm.expect(pm.response.json().error).to.eql(\"No book with id 9999\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/books/9999",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"books",
+								"9999"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reject an unknown type",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));",
+									"pm.test('Explains the problem', () => pm.expect(pm.response.json().error).to.eql(\"Invalid value for query parameter 'type'. Must be one of: fiction, non-fiction.\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/books?type=poetry",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"books"
+							],
+							"query": [
+								{
+									"key": "type",
+									"value": "poetry"
+								}
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reject a limit above 20",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));",
+									"pm.test('Explains the problem', () => pm.expect(pm.response.json().error).to.eql(\"Invalid value for query parameter 'limit'. Cannot be greater than 20.\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/books?limit=21",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"books"
+							],
+							"query": [
+								{
+									"key": "limit",
+									"value": "21"
+								}
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"response": []
 				}
-			},
-			"response": []
+			]
 		},
 		{
-			"name": "getoneorder",
-			"protocolProfileBehavior": {
-				"disableBodyPruning": true
-			},
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
+			"name": "Order lifecycle",
+			"item": [
+				{
+					"name": "Create an order",
+					"event": [
 						{
-							"key": "token",
-							"value": "{{accessToken}}",
-							"type": "string"
-						}
-					]
-				},
-				"method": "GET",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n  \"bookId\": 1,\r\n  \"customerName\": \"{{$randomFullName}}\"\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{baseURL}}/orders/:orderId",
-					"host": [
-						"{{baseURL}}"
-					],
-					"path": [
-						"orders",
-						":orderId"
-					],
-					"variable": [
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('customerName', pm.variables.replaceIn('{{$randomFirstName}} {{$randomLastName}}'));"
+								]
+							}
+						},
 						{
-							"key": "orderId",
-							"value": "LCnfYClVkJw-r49835_nS"
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 201', () => pm.response.to.have.status(201));",
+									"const order = pm.response.json();",
+									"pm.test('Confirms the order with an id', () => {",
+									"    pm.expect(order.created).to.eql(true);",
+									"    pm.expect(order.orderId).to.be.a('string').and.not.empty;",
+									"});",
+									"pm.collectionVariables.set('orderId', order.orderId);"
+								]
+							}
 						}
-					]
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/orders",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"orders"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bookId\": {{bookId}},\n  \"customerName\": \"{{customerName}}\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Order is saved",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"const order = pm.response.json();",
+									"pm.test('Has the book and customer that were ordered', () => {",
+									"    pm.expect(order.id).to.eql(pm.collectionVariables.get('orderId'));",
+									"    pm.expect(order.bookId).to.eql(Number(pm.collectionVariables.get('bookId')));",
+									"    pm.expect(order.customerName).to.eql(pm.collectionVariables.get('customerName'));",
+									"    pm.expect(order.quantity).to.eql(1);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/orders/{{orderId}}",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"orders",
+								"{{orderId}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Order appears in the list",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Lists only this order', () => {",
+									"    pm.expect(pm.response.json().map((o) => o.id)).to.eql([pm.collectionVariables.get('orderId')]);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/orders",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"orders"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Rename the customer",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 204', () => pm.response.to.have.status(204));",
+									"pm.test('Has no body', () => pm.expect(pm.response.text()).to.be.empty);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/orders/{{orderId}}",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"orders",
+								"{{orderId}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerName\": \"Updated Customer\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "New name is saved",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 200', () => pm.response.to.have.status(200));",
+									"pm.test('Only the name changed', () => {",
+									"    const order = pm.response.json();",
+									"    pm.expect(order.customerName).to.eql('Updated Customer');",
+									"    pm.expect(order.bookId).to.eql(Number(pm.collectionVariables.get('bookId')));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/orders/{{orderId}}",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"orders",
+								"{{orderId}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete the order",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 204', () => pm.response.to.have.status(204));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/orders/{{orderId}}",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"orders",
+								"{{orderId}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Deleted order is gone",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Names the missing order', () => pm.expect(pm.response.json().error).to.include(pm.collectionVariables.get('orderId')));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/orders/{{orderId}}",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"orders",
+								"{{orderId}}"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"response": []
 				}
-			},
-			"response": []
+			]
 		},
 		{
-			"name": "updateanorder",
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
+			"name": "Order errors",
+			"item": [
+				{
+					"name": "Reject an order without a token",
+					"event": [
 						{
-							"key": "token",
-							"value": "{{accessToken}}",
-							"type": "string"
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 401', () => pm.response.to.have.status(401));",
+									"pm.test('Explains the problem', () => pm.expect(pm.response.json().error).to.eql(\"Missing Authorization header.\"));"
+								]
+							}
 						}
-					]
-				},
-				"method": "PATCH",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n  \"customerName\": \"John {{$randomFullName}}\"\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/orders",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"orders"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bookId\": 1,\n  \"customerName\": \"No Token\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
 						}
-					}
+					},
+					"response": []
 				},
-				"url": {
-					"raw": "{{baseURL}}/orders/:orderId",
-					"host": [
-						"{{baseURL}}"
-					],
-					"path": [
-						"orders",
-						":orderId"
-					],
-					"variable": [
+				{
+					"name": "Reject an order without a book",
+					"event": [
 						{
-							"key": "orderId",
-							"value": "LCnfYClVkJw-r49835_nS"
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 400', () => pm.response.to.have.status(400));",
+									"pm.test('Explains the problem', () => pm.expect(pm.response.json().error).to.eql(\"Invalid or missing bookId.\"));"
+								]
+							}
 						}
-					]
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/orders",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"orders"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerName\": \"No Book\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reject a sold-out book",
+					"event": [
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Stock changes over time, so skip this when nothing is sold out",
+									"if (!pm.collectionVariables.get('soldOutBookId')) { pm.execution.skipRequest(); }"
+								]
+							}
+						},
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('Status is 404', () => pm.response.to.have.status(404));",
+									"pm.test('Explains the problem', () => pm.expect(pm.response.json().error).to.eql(\"This book is not in stock. Try again later.\"));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseURL}}/orders",
+							"host": [
+								"{{baseURL}}"
+							],
+							"path": [
+								"orders"
+							]
+						},
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{accessToken}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"bookId\": {{soldOutBookId}},\n  \"customerName\": \"Sold Out\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						}
+					},
+					"response": []
 				}
-			},
-			"response": []
-		},
-		{
-			"name": "deleteanorder",
-			"request": {
-				"auth": {
-					"type": "bearer",
-					"bearer": [
-						{
-							"key": "token",
-							"value": "{{accessToken}}",
-							"type": "string"
-						}
-					]
-				},
-				"method": "DELETE",
-				"header": [],
-				"body": {
-					"mode": "raw",
-					"raw": "{\r\n  \"customerName\": \"John {{$randomFullName}}\"\r\n}",
-					"options": {
-						"raw": {
-							"language": "json"
-						}
-					}
-				},
-				"url": {
-					"raw": "{{baseURL}}/orders/:orderId",
-					"host": [
-						"{{baseURL}}"
-					],
-					"path": [
-						"orders",
-						":orderId"
-					],
-					"variable": [
-						{
-							"key": "orderId",
-							"value": "LCnfYClVkJw-r49835_nS"
-						}
-					]
-				}
-			},
-			"response": []
+			]
 		}
 	],
 	"event": [
-		{
-			"listen": "prerequest",
-			"script": {
-				"type": "text/javascript",
-				"exec": [
-					""
-				]
-			}
-		},
 		{
 			"listen": "test",
 			"script": {
 				"type": "text/javascript",
 				"exec": [
-					""
+					"pm.test('Responds within 5 seconds', () => pm.expect(pm.response.responseTime).to.be.below(5000));",
+					"if (pm.response.code !== 204) {",
+					"    pm.test('Sends JSON', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'));",
+					"}"
 				]
 			}
 		}
@@ -393,12 +928,7 @@
 	"variable": [
 		{
 			"key": "baseURL",
-			"value": "https://simple-books-api.glitch.me"
-		},
-		{
-			"key": "accessToken",
-			"value": "---",
-			"type": "string"
+			"value": "https://simple-books-api.click"
 		}
 	]
 }
